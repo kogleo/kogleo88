@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth-helpers"
 import { supabase } from "@/lib/supabase"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { FlagIcon } from "@/lib/flags"
 
 export default function MyBetsPage() {
@@ -12,6 +13,9 @@ export default function MyBetsPage() {
   const [bets, setBets] = useState<any[]>([])
   const [matches, setMatches] = useState<Record<number, any>>({})
   const [loading, setLoading] = useState(true)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editStake, setEditStake] = useState("")
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!user) return
@@ -32,6 +36,34 @@ export default function MyBetsPage() {
 
     setBets(betData || [])
     setLoading(false)
+  }
+
+  async function deleteBet(betId: string) {
+    setDeletingId(betId)
+    await supabase.from("bets").delete().eq("id", betId)
+    setBets((prev) => prev.filter((b) => b.id !== betId))
+    setDeletingId(null)
+  }
+
+  function startEdit(bet: any) {
+    setEditingId(bet.id)
+    setEditStake(String(bet.stake))
+  }
+
+  async function saveEdit(betId: string) {
+    const stakeNum = parseFloat(editStake)
+    if (isNaN(stakeNum) || stakeNum < 1) return
+    await supabase.from("bets").update({ stake: stakeNum }).eq("id", betId)
+    setBets((prev) => prev.map((b) => (b.id === betId ? { ...b, stake: stakeNum } : b)))
+    setEditingId(null)
+  }
+
+  function isBetEditable(bet: any) {
+    if (bet.status !== "pending") return false
+    const match = matches[bet.match_id]
+    if (!match) return false
+    const matchDate = new Date(`${match.date}T${match.time}`)
+    return matchDate > new Date()
   }
 
   if (loading) {
@@ -56,6 +88,7 @@ export default function MyBetsPage() {
           )}
           {bets.map((bet) => {
             const match = matches[bet.match_id]
+            const editable = isBetEditable(bet)
             return (
               <div
                 key={bet.id}
@@ -85,13 +118,60 @@ export default function MyBetsPage() {
                     <span>@{bet.odds_at_bet?.toFixed(2)}</span>
                   </div>
                 </div>
-                <div className="text-right ml-4">
-                  <div className="text-sm font-semibold text-white font-mono">
-                    {bet.stake}
+                <div className="flex items-center gap-3 ml-4">
+                  <div className="text-right">
+                    {editingId === bet.id ? (
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={1}
+                          value={editStake}
+                          onChange={(e) => setEditStake(e.target.value)}
+                          className="w-20 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white font-mono text-center outline-none"
+                        />
+                        <button
+                          onClick={() => saveEdit(bet.id)}
+                          className="text-xs text-emerald-400 hover:text-emerald-300"
+                        >
+                          Save
+                        </button>
+                        <button
+                          onClick={() => setEditingId(null)}
+                          className="text-xs text-white/40 hover:text-white/60"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="text-sm font-semibold text-white font-mono">
+                          {bet.stake}
+                        </div>
+                        {bet.payout !== null && (
+                          <div className={bet.payout > 0 ? "text-xs text-emerald-400 font-mono" : "text-xs text-red-400 font-mono"}>
+                            {bet.payout > 0 ? "+" : ""}{bet.payout?.toFixed(2)}
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
-                  {bet.payout !== null && (
-                    <div className={bet.payout > 0 ? "text-xs text-emerald-400 font-mono" : "text-xs text-red-400 font-mono"}>
-                      {bet.payout > 0 ? "+" : ""}{bet.payout?.toFixed(2)}
+                  {editable && (
+                    <div className="flex flex-col gap-1">
+                      {editingId !== bet.id && (
+                        <button
+                          onClick={() => startEdit(bet)}
+                          className="text-xs text-white/30 hover:text-white/60 transition-colors"
+                        >
+                          Edit
+                        </button>
+                      )}
+                      <button
+                        onClick={() => deleteBet(bet.id)}
+                        disabled={deletingId === bet.id}
+                        className="text-xs text-red-400/60 hover:text-red-400 transition-colors disabled:opacity-30"
+                      >
+                        {deletingId === bet.id ? "..." : "Remove"}
+                      </button>
                     </div>
                   )}
                 </div>

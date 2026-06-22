@@ -9,8 +9,9 @@ import "./globals.css"
 import { Providers } from "./providers"
 
 export const metadata: Metadata = {
-  title: "WC Betting",
+  title: "Kogleo88",
   description: "World Cup 2026 Group Stage Betting",
+  icons: { icon: "/icon.png" },
 }
 
 export default function RootLayout({

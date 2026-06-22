@@ -66,7 +66,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
     <div className="min-h-[80dvh] flex items-center justify-center">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-white">WC Betting</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-white">Kogleo88</h1>
           <p className="text-white/40 text-sm mt-2">World Cup 2026 Group Stage</p>
         </div>
 

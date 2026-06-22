@@ -97,6 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null)
     setSession(null)
     setIsAdmin(false)
+    router.push("/login")
   }
 
   return (

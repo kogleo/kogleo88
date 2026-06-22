@@ -38,7 +38,7 @@ export function Navbar() {
             href="/dashboard"
             className="px-4 py-2 text-sm font-semibold text-emerald-400 tracking-tight"
           >
-            WC Bet
+            Kogleo88
           </Link>
 
           <div className="hidden md:flex items-center gap-1">
